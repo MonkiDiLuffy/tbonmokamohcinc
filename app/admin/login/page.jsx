@@ -45,7 +45,23 @@ export default function AdminLogin() {
       
       console.log('Response received:', res.status, res.statusText)
 
-      const data = await res.json()
+      // Check if response has content before parsing JSON
+      const contentType = res.headers.get('content-type')
+      const text = await res.text()
+      console.log('Response body:', text)
+      
+      let data = {}
+      if (text && text.trim()) {
+        try {
+          data = JSON.parse(text)
+        } catch (jsonError) {
+          console.error('JSON parse error:', jsonError)
+          throw new Error('Server returned invalid response. Please contact support.')
+        }
+      } else {
+        console.warn('Empty response body received')
+        throw new Error('Server returned empty response. Please check backend configuration.')
+      }
 
       if (!res.ok) {
         throw new Error(data.error || 'Login failed')
